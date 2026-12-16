@@ -252,12 +252,21 @@ export const getWindowPositions = createSelector(
 );
 
 const BASE_WINDOW_HEIGHT = 58;
+// The track list sits inside 3px of padding at its top and bottom
+// (.playlist-middle-center in playlist-window.css), so it is 6px shorter than
+// the window's middle section. Counting rows against the full 58 + 29n px
+// claimed a row that only partly fits (e.g. 20 rows for a 255px list at n = 7):
+// its text was cut off at the bottom, and with the list scrolled to its end the
+// last track was never shown whole. Winamp shows only whole rows.
+const TRACK_LIST_PADDING = 6;
 export const getNumberOfVisibleTracks = createSelector(
   getWindowSize,
   (getWindowSize_) => {
     const playlistSize = getWindowSize_("playlist");
     return Math.floor(
-      (BASE_WINDOW_HEIGHT + WINDOW_RESIZE_SEGMENT_HEIGHT * playlistSize[1]) /
+      (BASE_WINDOW_HEIGHT -
+        TRACK_LIST_PADDING +
+        WINDOW_RESIZE_SEGMENT_HEIGHT * playlistSize[1]) /
         TRACK_HEIGHT
     );
   }
